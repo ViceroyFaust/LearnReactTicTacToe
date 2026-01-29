@@ -11,6 +11,9 @@ export default function Board() {
   const [xisNext, setXIsNext] = useState(true);
   // Store the board state in a flat array
   const [squares, setSquares] = useState(Array(9).fill(null));
+  const winner = calculateWinner(squares);
+  let status = winner ? "Winner: " + winner :
+                        "Next player: " + (xisNext ? "X" : "O");
 
   function handleClick(i) {
     // Prevent the user from resetting their option
@@ -25,6 +28,7 @@ export default function Board() {
 
   return (
     <>
+      <div className="status">{status}</div>
       <div className="board-row">
         <Square value={squares[0]} onSquareClick={() => handleClick(0)}/>
         <Square value={squares[1]} onSquareClick={() => handleClick(1)}/>
