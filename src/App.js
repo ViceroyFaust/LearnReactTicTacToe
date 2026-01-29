@@ -65,7 +65,7 @@ function calculateWinner(squares) {
   for (let line of lines) {
     const [a, b, c] = line;
     // Check is a is not null, then check if all the squares are equal to each other
-    if (squares[a] && squares[b] === squares[b] && squares[a] === squares[c])
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
       return squares[a];
   }
   return null;
