@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+// All functions representing components start with a capital letter
 // The individual squares of the Tic-Tac-Toe Table (they're really just stylized buttons)
 function Square({ value, onSquareClick }) {
   return <button className="square" onClick={onSquareClick}>{value}</button>;
@@ -7,13 +8,19 @@ function Square({ value, onSquareClick }) {
 
 // The Tic-Tac-Toe game board
 export default function Board() {
+  const [xisNext, setXIsNext] = useState(true);
   // Store the board state in a flat array
   const [squares, setSquares] = useState(Array(9).fill(null));
 
   function handleClick(i) {
+    // Prevent the user from resetting their option
+    if (squares[i] || calculateWinner(squares))
+      return;
+    // Immutability, copy, change, and set
     const nextSquares = squares.slice();
-    nextSquares[i] = 'x';
+    nextSquares[i] = xisNext ? 'X' : 'O';
     setSquares(nextSquares);
+    setXIsNext(!xisNext);
   }
 
   return (
@@ -35,4 +42,27 @@ export default function Board() {
       </div>
     </>
   );
+}
+
+// Helper functions start with a lower letter
+// If someone wins, returns the letter of the winner. Otherwise, returns null.
+function calculateWinner(squares) {
+  // The 8 "win" configurations in tic-tac-toe
+  const lines = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+  ];
+  for (let line of lines) {
+    const [a, b, c] = line;
+    // Check is a is not null, then check if all the squares are equal to each other
+    if (squares[a] && squares[b] === squares[b] && squares[a] === squares[c])
+      return squares[a];
+  }
+  return null;
 }
