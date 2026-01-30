@@ -7,13 +7,11 @@ function Square({ value, onSquareClick }) {
 }
 
 // The Tic-Tac-Toe game board
-export default function Board() {
-  const [xisNext, setXIsNext] = useState(true);
+export function Board({ xIsNext, squares, onPlay }) {
   // Store the board state in a flat array
-  const [squares, setSquares] = useState(Array(9).fill(null));
   const winner = calculateWinner(squares);
   let status = winner ? "Winner: " + winner :
-                        "Next player: " + (xisNext ? "X" : "O");
+                        "Next player: " + (xIsNext ? "X" : "O");
 
   function handleClick(i) {
     // Prevent the user from resetting their option
@@ -21,9 +19,8 @@ export default function Board() {
       return;
     // Immutability, copy, change, and set
     const nextSquares = squares.slice();
-    nextSquares[i] = xisNext ? 'X' : 'O';
-    setSquares(nextSquares);
-    setXIsNext(!xisNext);
+    nextSquares[i] = xIsNext ? 'X' : 'O';
+    onPlay(nextSquares);
   }
 
   return (
@@ -45,6 +42,30 @@ export default function Board() {
         <Square value={squares[8]} onSquareClick={() => handleClick(8)}/>
       </div>
     </>
+  );
+}
+
+export default function Game() {
+  const [xIsNext, setXIsNext] = useState(true);
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const currentSquares = history[history.length - 1];
+
+  function handlePlay(nextSquares) {
+    setXIsNext(!xIsNext);
+    setHistory(history.concat([nextSquares]));
+  }
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay}/>
+      </div>
+      <div className="game-info">
+        <ol>
+
+        </ol>
+      </div>
+    </div>
   );
 }
 
