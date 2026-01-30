@@ -60,7 +60,7 @@ export default function Game() {
 
   const moves = history.map((squares, move) => {
     let description = move > 0 ? "Go to move #" + move : "Go to game start";
-    if (history.length - 1 === move) {
+    if (currentMove === move) {
       return (
         <li key={move}>
           You are at move #{move}
