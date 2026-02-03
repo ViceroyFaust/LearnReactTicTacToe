@@ -45,6 +45,8 @@ export function Board({ xIsNext, squares, onPlay }) {
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
+  const [isAscending, setIsAscending] = useState(true);
+  const ascendingToggleText = isAscending ? "Ascending" : "Descending";
   const xIsNext = currentMove % 2 === 0;
   const currentSquares = history[currentMove];
 
@@ -58,7 +60,12 @@ export default function Game() {
     setCurrentMove(nextMove);
   }
 
-  const moves = history.map((squares, move) => {
+  function toggleAscending() {
+    setIsAscending(!isAscending);
+  }
+
+  const moves = history.map((squares, index, array) => {
+    let move = isAscending ? index : array.length - 1 - index;
     let description = move > 0 ? "Go to move #" + move : "Go to game start";
     if (currentMove === move) {
       return (
@@ -80,9 +87,10 @@ export default function Game() {
         <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay}/>
       </div>
       <div className="game-info">
-        <ol>
+        <button onClick={toggleAscending}>{ascendingToggleText}</button>
+        <ul>
           {moves}
-        </ol>
+        </ul>
       </div>
     </div>
   );
