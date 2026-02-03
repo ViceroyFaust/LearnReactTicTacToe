@@ -2,15 +2,19 @@ import { useState } from "react";
 
 // All functions representing components start with a capital letter
 // The individual squares of the Tic-Tac-Toe Table (they're really just stylized buttons)
-function Square({ value, onSquareClick }) {
-  return <button className="square" onClick={onSquareClick}>{value}</button>;
+function Square({ value, onSquareClick, highlight=false }) {
+  if (highlight) {
+    return <button className="square" style={{'background': '#00ff00'}} onClick={onSquareClick}>{value}</button>;
+  } else {
+    return <button className="square" onClick={onSquareClick}>{value}</button>;
+  }
 }
 
 // The Tic-Tac-Toe game board
 export function Board({ xIsNext, squares, onPlay }) {
   // Store the board state in a flat array
-  const winner = calculateWinner(squares);
-  let status = winner ? "Winner: " + winner :
+  const winningPattern = calculateWinner(squares);
+  let status = winningPattern ? "Winner: " + winningPattern[0] :
                         "Next player: " + (xIsNext ? "X" : "O");
 
   function handleClick(i) {
@@ -24,13 +28,16 @@ export function Board({ xIsNext, squares, onPlay }) {
   }
 
   const mySquares = squares.map((item, index) => {
-    return <Square value={squares[index]} onSquareClick={() => handleClick(index)} />
+      return <Square value={squares[index]}
+      highlight={winningPattern != null && winningPattern.indexOf(index) >= 0}
+      onSquareClick={() => handleClick(index)}
+      key={"square" + String(index)} />
   });
 
   const myBoard = []
   for (let i = 0; i < 3; i++) {
     myBoard.push(
-      <div className="board-row">{mySquares.slice(i * 3, i * 3 + 3)}</div>
+      <div className="board-row" key={"row" + String(i)}>{mySquares.slice(i * 3, i * 3 + 3)}</div>
     );
   }
 
@@ -97,7 +104,7 @@ export default function Game() {
 }
 
 // Helper functions start with a lower letter
-// If someone wins, returns the letter of the winner. Otherwise, returns null.
+// If someone wins, returns the win pattern. Otherwise, returns null.
 function calculateWinner(squares) {
   // The 8 "win" configurations in tic-tac-toe
   const lines = [
@@ -114,7 +121,7 @@ function calculateWinner(squares) {
     const [a, b, c] = line;
     // Check is a is not null, then check if all the squares are equal to each other
     if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
-      return squares[a];
+      return line;
   }
   return null;
 }
