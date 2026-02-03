@@ -14,8 +14,17 @@ function Square({ value, onSquareClick, highlight=false }) {
 export function Board({ xIsNext, squares, onPlay }) {
   // Store the board state in a flat array
   const winningPattern = calculateWinner(squares);
-  let status = winningPattern ? "Winner: " + winningPattern[0] :
-                        "Next player: " + (xIsNext ? "X" : "O");
+  let status = determineStatus();
+
+  function determineStatus() {
+    if (winningPattern) {
+      return "Winner: " + squares[winningPattern[0]];
+    }
+    if (areSquaresFull(squares)) {
+      return "It's a draw"
+    }
+    return "Next player: " + (xIsNext ? "X" : "O");
+  }
 
   function handleClick(i) {
     // Prevent the user from resetting their option
@@ -124,4 +133,12 @@ function calculateWinner(squares) {
       return line;
   }
   return null;
+}
+
+// If the board is full, returns true. False otherwise.
+function areSquaresFull(squares) {
+  for (let value of squares) {
+    if (!value) return false;
+  }
+  return true;
 }
